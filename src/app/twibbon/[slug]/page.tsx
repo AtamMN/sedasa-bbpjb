@@ -22,6 +22,7 @@ export default function TwibbonPage({ params }: TwibbonPageProps) {
   const [resultImage, setResultImage] = useState<string | null>(null);
   const [hasImage, setHasImage] = useState(false);
   const [frameLoaded, setFrameLoaded] = useState<HTMLImageElement | null>(null);
+  const [pendingImageSrc, setPendingImageSrc] = useState<string | null>(null);
   
   const imageRef = useRef<HTMLImageElement>(null);
   const cropperRef = useRef<Cropper | null>(null);
@@ -140,6 +141,20 @@ export default function TwibbonPage({ params }: TwibbonPageProps) {
     };
   }, [campaign]);
 
+  // Initialize cropper when image ref is ready and there's a pending image
+  useEffect(() => {
+    if (hasImage && pendingImageSrc && imageRef.current && campaign) {
+      // Small delay to ensure DOM is fully rendered
+      const timeoutId = setTimeout(() => {
+        if (imageRef.current) {
+          initCropper(pendingImageSrc);
+          setPendingImageSrc(null); // Clear pending state
+        }
+      }, 50);
+      return () => clearTimeout(timeoutId);
+    }
+  }, [hasImage, pendingImageSrc, campaign, initCropper]);
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -158,12 +173,9 @@ export default function TwibbonPage({ params }: TwibbonPageProps) {
 
     const reader = new FileReader();
     reader.onload = () => {
-      setHasImage(true);
       setResultImage(null);
-      // Use requestAnimationFrame to ensure DOM is ready
-      requestAnimationFrame(() => {
-        initCropper(reader.result as string);
-      });
+      setHasImage(true);
+      setPendingImageSrc(reader.result as string); // Store pending image, useEffect will handle init
     };
     reader.readAsDataURL(file);
   };
