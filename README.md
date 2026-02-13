@@ -1,36 +1,224 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sedasa-BBPJB
 
-## Getting Started
+> 🎓 **Modular Super-App** - Platform digital terintegrasi untuk pengelolaan kegiatan, administrasi, dan layanan publik BBPJB.
 
-First, run the development server:
+## 🌟 Visi: "Tut Wuri Handayani"
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Platform all-in-one yang formal, edukatif, dan modern untuk mendukung transformasi digital di lingkungan pendidikan vokasi.
+
+## ✨ Fitur Utama
+
+### 🌐 Public Features
+- **Landing Page** - Tampilan utama dengan informasi event dan quick links
+- **Event Display** - Grid event aktif dengan thumbnail dan detail
+- **Twibbon Generator** - Buat foto profil dengan frame kampanye resmi
+- **Public Archives** - Akses dokumen dan materi publikasi
+
+### 🔐 Admin Dashboard
+- **Event Management** - CRUD untuk pengelolaan event
+- **Twibbon Campaigns** - Kelola kampanye twibbon
+- **Finance & Reports** - Modul keuangan dengan approval workflow (Secure Firebase)
+- **Internship Module** - Logbook dan kehadiran peserta magang
+
+## 🏗️ Arsitektur
+
+### Multi-Firebase Architecture
+```
+┌─────────────────────────────────────────────────┐
+│                  Sedasa-BBPJB                   │
+├─────────────────────┬───────────────────────────┤
+│   Public Firebase   │     Secure Firebase       │
+│   (config-public)   │     (config-secure)       │
+├─────────────────────┼───────────────────────────┤
+│ • Events            │ • Users                   │
+│ • Twibbon Campaigns │ • Financial Records       │
+│ • Public Archives   │ • Intern Logs             │
+└─────────────────────┴───────────────────────────┘
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Project Structure
+```
+src/
+├── app/                    # Next.js App Router
+│   ├── page.tsx           # Landing Page
+│   ├── twibbon/           # Public Twibbon Pages
+│   │   ├── page.tsx       # Campaign List
+│   │   └── [slug]/        # Twibbon Generator
+│   └── dashboard/         # Admin Dashboard
+│       ├── page.tsx       # Overview
+│       ├── events/        # Event Management
+│       ├── twibbon/       # Campaign Management
+│       ├── finance/       # Finance Module
+│       └── internship/    # Internship Module
+├── components/
+│   ├── ui/                # Reusable UI Components
+│   ├── layout/            # Header, Footer
+│   ├── events/            # Event Components
+│   └── dashboard/         # Dashboard Components
+├── lib/
+│   ├── firebase/          # Firebase Configurations
+│   │   ├── config-public.ts
+│   │   └── config-secure.ts
+│   └── utils.ts           # Utility Functions
+└── services/              # Feature Services
+    ├── event-service.ts
+    ├── twibbon-service.ts
+    ├── finance-service.ts
+    └── internship-service.ts
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 🎨 Design System
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Color Palette
+| Color | Hex | Usage |
+|-------|-----|-------|
+| Primary | `#00509D` | Deep Blue - Main brand color |
+| Secondary | `#FDC500` | Golden Yellow - Accent |
+| Background | `#F3F4F6` | Light Gray - Clean background |
+| Text | `#1F2937` | Dark Charcoal - Primary text |
 
-## Learn More
+## 🚀 Getting Started
 
-To learn more about Next.js, take a look at the following resources:
+### Prerequisites
+- Node.js 18+
+- npm or yarn
+- Firebase Project(s)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Installation
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. **Clone the repository**
+   ```bash
+   cd sedasa
+   ```
 
-## Deploy on Vercel
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+3. **Configure Firebase**
+   ```bash
+   cp .env.example .env.local
+   ```
+   Edit `.env.local` with your Firebase credentials.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+4. **Run development server**
+   ```bash
+   npm run dev
+   ```
+
+5. **Open in browser**
+   Navigate to [http://localhost:3000](http://localhost:3000)
+
+## 📦 Tech Stack
+
+- **Framework:** Next.js 14+ (App Router)
+- **Language:** TypeScript
+- **Styling:** Tailwind CSS v4
+- **Backend:** Firebase (Firestore, Storage, Auth)
+- **Deployment:** Vercel
+
+## 🔧 Environment Variables
+
+```env
+# Public Firebase (Events, Twibbon)
+NEXT_PUBLIC_FIREBASE_PUBLIC_API_KEY=
+NEXT_PUBLIC_FIREBASE_PUBLIC_AUTH_DOMAIN=
+NEXT_PUBLIC_FIREBASE_PUBLIC_PROJECT_ID=
+NEXT_PUBLIC_FIREBASE_PUBLIC_STORAGE_BUCKET=
+NEXT_PUBLIC_FIREBASE_PUBLIC_MESSAGING_SENDER_ID=
+NEXT_PUBLIC_FIREBASE_PUBLIC_APP_ID=
+
+# Secure Firebase (Finance, Internship)
+NEXT_PUBLIC_FIREBASE_SECURE_API_KEY=
+NEXT_PUBLIC_FIREBASE_SECURE_AUTH_DOMAIN=
+NEXT_PUBLIC_FIREBASE_SECURE_PROJECT_ID=
+NEXT_PUBLIC_FIREBASE_SECURE_STORAGE_BUCKET=
+NEXT_PUBLIC_FIREBASE_SECURE_MESSAGING_SENDER_ID=
+NEXT_PUBLIC_FIREBASE_SECURE_APP_ID=
+```
+
+## 📝 Available Scripts
+
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Start development server |
+| `npm run build` | Build for production |
+| `npm run start` | Start production server |
+| `npm run lint` | Run ESLint |
+
+## 🗂️ Database Schema
+
+### Public Database (Events, Twibbon)
+```typescript
+// events collection
+{
+  id: string;
+  title: string;
+  description: string;
+  date: Timestamp;
+  location: string;
+  thumbnailUrl: string;
+  isActive: boolean;
+  createdBy: string;
+  createdAt: Timestamp;
+}
+
+// campaigns collection
+{
+  slug: string;
+  title: string;
+  description: string;
+  frameUrl: string;
+  isActive: boolean;
+  createdBy: string;
+  createdAt: Timestamp;
+}
+```
+
+### Secure Database (Finance, Internship)
+```typescript
+// financial_records collection
+{
+  id: string;
+  title: string;
+  amount: number;
+  type: 'income' | 'expense';
+  category: string;
+  proofUrl?: string;
+  status: 'pending' | 'approved' | 'rejected';
+  createdBy: string;
+  approvedBy?: string;
+}
+
+// intern_logs collection
+{
+  studentId: string;
+  studentName: string;
+  date: Timestamp;
+  checkIn?: Timestamp;
+  checkOut?: Timestamp;
+  logContent: string;
+  activities: string[];
+  status: 'pending' | 'approved' | 'revision';
+}
+```
+
+## 🚀 Deployment
+
+Deploy to Vercel:
+
+```bash
+npm run build
+vercel deploy
+```
+
+Or connect your GitHub repository to Vercel for automatic deployments.
+
+## 📄 License
+
+This project is proprietary software for BBPJB.
+
+---
+
+Built with ❤️ for BBPJB | *Tut Wuri Handayani*
