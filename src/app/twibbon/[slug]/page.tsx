@@ -79,14 +79,10 @@ export default function TwibbonPage({ params }: TwibbonPageProps) {
     img.src = imageSrc;
     
     img.onload = () => {
-      // Get container dimensions for fixed crop box
-      const container = containerRef.current;
-      const containerSize = container ? Math.min(container.offsetWidth, container.offsetHeight) : 400;
-
       cropperRef.current = new Cropper(img, {
         dragMode: 'move',
         aspectRatio: 1,
-        autoCropArea: 1,
+        autoCropArea: 0.8, // Initial crop area 80% of image
         restore: false,
         guides: false,
         center: false,
@@ -94,25 +90,26 @@ export default function TwibbonPage({ params }: TwibbonPageProps) {
         cropBoxMovable: false,
         cropBoxResizable: false,
         toggleDragModeOnDblclick: false,
-        viewMode: 3, // Restrict canvas to fit within container
+        viewMode: 0, // No restrictions - image can move freely
         background: false,
-        minContainerWidth: containerSize,
-        minContainerHeight: containerSize,
-        minCropBoxWidth: containerSize,
-        minCropBoxHeight: containerSize,
+        modal: true, // Show dark overlay outside crop area
         ready() {
-          // Force crop box to fill container
           const cropper = cropperRef.current;
-          if (cropper) {
-            const containerData = cropper.getContainerData();
-            const size = Math.min(containerData.width, containerData.height);
-            cropper.setCropBoxData({
-              left: (containerData.width - size) / 2,
-              top: (containerData.height - size) / 2,
-              width: size,
-              height: size,
-            });
-          }
+          if (!cropper) return;
+
+          // Get container data
+          const containerData = cropper.getContainerData();
+          
+          // Fixed crop box size - 500x500 or fit container
+          const cropSize = Math.min(containerData.width, containerData.height, 500);
+          
+          // Center the crop box
+          cropper.setCropBoxData({
+            left: (containerData.width - cropSize) / 2,
+            top: (containerData.height - cropSize) / 2,
+            width: cropSize,
+            height: cropSize,
+          });
 
           // Apply frame as overlay on crop-box
           const cropBox = document.querySelector('.cropper-crop-box');
