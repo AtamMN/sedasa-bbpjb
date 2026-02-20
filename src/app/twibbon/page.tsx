@@ -68,7 +68,7 @@ export default function TwibbonListPage() {
               {campaigns.map((campaign) => (
                 <Card key={campaign.id} className="overflow-hidden hover:shadow-lg transition-shadow">
                   {/* Frame Preview */}
-                  <div className=" absolute w-full h-48 bg-gray-100 flex items-center justify-center overflow-hidden">
+                  <div className="relative w-full h-48 bg-gray-100 flex items-center justify-center overflow-hidden">
                     {campaign.frameData ? (
                       <img
                         src={campaign.frameData}
