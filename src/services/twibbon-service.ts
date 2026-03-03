@@ -15,6 +15,8 @@ import {
   orderByChild,
   equalTo,
   push,
+  onValue,
+  off,
 } from 'firebase/database';
 
 // Constants
@@ -326,4 +328,129 @@ export async function deleteCampaign(campaignId: string): Promise<boolean> {
  */
 export function getMaxImageSizeMB(): number {
   return MAX_IMAGE_SIZE_MB;
+}
+
+/**
+ * Listen to active campaigns in real-time (for optimized live updates)
+ * Returns unsubscribe function to stop listening
+ */
+export function onActiveCampaignsChange(
+  callback: (campaigns: TwibbonCampaign[]) => void
+): () => void {
+  try {
+    const campaignsRef = ref(publicRTDB, CAMPAIGNS_PATH);
+    const activeQuery = query(campaignsRef, orderByChild('isActive'), equalTo(true));
+    
+    const unsubscribe = onValue(
+      activeQuery,
+      (snapshot) => {
+        if (!snapshot.exists()) {
+          callback([]);
+          return;
+        }
+        
+        const campaigns: TwibbonCampaign[] = [];
+        snapshot.forEach((child) => {
+          campaigns.push({
+            id: child.key!,
+            ...child.val(),
+          });
+        });
+        
+        // Sort by createdAt descending
+        callback(campaigns.sort((a, b) => b.createdAt - a.createdAt));
+      },
+      (error) => {
+        console.error('Error listening to active campaigns:', error);
+      }
+    );
+    
+    return unsubscribe;
+  } catch (error) {
+    console.error('Error setting up active campaigns listener:', error);
+    return () => {};
+  }
+}
+
+/**
+ * Listen to all campaigns in real-time (for admin dashboard)
+ * Returns unsubscribe function to stop listening
+ */
+export function onAllCampaignsChange(
+  callback: (campaigns: TwibbonCampaign[]) => void
+): () => void {
+  try {
+    const campaignsRef = ref(publicRTDB, CAMPAIGNS_PATH);
+    
+    const unsubscribe = onValue(
+      campaignsRef,
+      (snapshot) => {
+        if (!snapshot.exists()) {
+          callback([]);
+          return;
+        }
+        
+        const campaigns: TwibbonCampaign[] = [];
+        snapshot.forEach((child) => {
+          campaigns.push({
+            id: child.key!,
+            ...child.val(),
+          });
+        });
+        
+        // Sort by createdAt descending
+        callback(campaigns.sort((a, b) => b.createdAt - a.createdAt));
+      },
+      (error) => {
+        console.error('Error listening to all campaigns:', error);
+      }
+    );
+    
+    return unsubscribe;
+  } catch (error) {
+    console.error('Error setting up all campaigns listener:', error);
+    return () => {};
+  }
+}
+
+/**
+ * Listen to campaign by slug in real-time (for optimized live updates)
+ * Returns unsubscribe function to stop listening
+ */
+export function onCampaignBySlugChange(
+  slug: string,
+  callback: (campaign: TwibbonCampaign | null) => void
+): () => void {
+  try {
+    const campaignsRef = ref(publicRTDB, CAMPAIGNS_PATH);
+    const slugQuery = query(campaignsRef, orderByChild('slug'), equalTo(slug));
+    
+    const unsubscribe = onValue(
+      slugQuery,
+      (snapshot) => {
+        if (!snapshot.exists()) {
+          callback(null);
+          return;
+        }
+        
+        let campaign: TwibbonCampaign | null = null;
+        snapshot.forEach((child) => {
+          campaign = {
+            id: child.key!,
+            ...child.val(),
+          };
+        });
+        
+        callback(campaign);
+      },
+      (error) => {
+        console.error('Error listening to campaign by slug:', error);
+      }
+    );
+    
+    return unsubscribe;
+  } catch (error) {
+    console.error('Error setting up campaign slug listener:', error);
+    return () => {};
+  }
 }

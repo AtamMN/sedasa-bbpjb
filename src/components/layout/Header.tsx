@@ -1,6 +1,23 @@
+'use client';
+
 import Link from 'next/link';
+import { useState, useEffect } from 'react';
+import { sedasaAuth } from '@/lib/firebase';
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { UserProfile } from './UserProfile';
 
 export function Header() {
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(sedasaAuth, (currentUser) => {
+      setUser(currentUser);
+      setIsLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
   return (
     <header className="bg-[#00509D] text-white shadow-lg sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -44,14 +61,20 @@ export function Header() {
             </Link>
           </nav>
 
-          {/* CTA Button */}
+          {/* Login/User Profile */}
           <div className="flex items-center space-x-4">
-            <Link
-              href="/dashboard"
-              className="bg-[#FDC500] text-[#1F2937] px-4 py-2 rounded-lg font-semibold hover:bg-[#e6b200] transition-colors"
-            >
-              Dashboard
-            </Link>
+            {!isLoading && (
+              user ? (
+                <UserProfile user={user} />
+              ) : (
+                <Link
+                  href="/login"
+                  className="text-white underline hover:text-[#FDC500] transition-colors font-medium"
+                >
+                  Login
+                </Link>
+              )
+            )}
           </div>
         </div>
       </div>

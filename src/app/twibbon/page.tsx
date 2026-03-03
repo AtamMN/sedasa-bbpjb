@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Header, Footer } from '@/components/layout';
 import { Card, CardContent, Button } from '@/components/ui';
-import { getActiveCampaigns, type TwibbonCampaign } from '@/services/twibbon-service';
+import { onActiveCampaignsChange, type TwibbonCampaign } from '@/services/twibbon-service';
 
 export default function TwibbonListPage() {
   const [campaigns, setCampaigns] = useState<TwibbonCampaign[]>([]);
@@ -12,19 +12,17 @@ export default function TwibbonListPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    async function fetchCampaigns() {
-      try {
-        setIsLoading(true);
-        const data = await getActiveCampaigns();
-        setCampaigns(data);
-      } catch (err) {
-        console.error('Error fetching campaigns:', err);
-        setError('Gagal memuat kampanye twibbon');
-      } finally {
-        setIsLoading(false);
-      }
-    }
-    fetchCampaigns();
+    setIsLoading(true);
+    setError(null);
+    
+    // Set up real-time listener for active campaigns
+    const unsubscribe = onActiveCampaignsChange((data) => {
+      setCampaigns(data);
+      setIsLoading(false);
+    });
+
+    // Cleanup listener on unmount
+    return () => unsubscribe();
   }, []);
 
   return (

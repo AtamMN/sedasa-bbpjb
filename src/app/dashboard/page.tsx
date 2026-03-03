@@ -1,3 +1,8 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { sedasaAuth } from '@/lib/firebase';
+import { onAuthStateChanged, User } from 'firebase/auth';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui';
 
 // Stats data
@@ -65,12 +70,34 @@ const upcomingEvents = [
 ];
 
 export default function DashboardPage() {
+  const [user, setUser] = useState<User | null>(null);
+  const [userName, setUserName] = useState('');
+
+  useEffect(() => {
+    // Listen for auth state changes
+    const unsubscribe = onAuthStateChanged(sedasaAuth, (currentUser) => {
+      if (currentUser) {
+        setUser(currentUser);
+        // Use displayName if available, otherwise extract name from email
+        const name = currentUser.displayName || currentUser.email?.split('@')[0] || 'User';
+        setUserName(name);
+      } else {
+        setUser(null);
+        setUserName('');
+      }
+    });
+
+    return () => unsubscribe();
+  }, []);
+
   return (
     <div className="space-y-6">
       {/* Page Header */}
       <div>
-        <h1 className="text-2xl font-bold text-[#1F2937]">Dashboard Overview</h1>
-        <p className="text-gray-500">Selamat datang kembali! Berikut ringkasan aktivitas terbaru.</p>
+        <h1 className="text-3xl font-bold text-[#1F2937]">
+          Halo, <span className="text-[#00509D]">{userName}!</span>
+        </h1>
+        <p className="text-gray-500 mt-2">Selamat datang kembali! Berikut ringkasan aktivitas terbaru.</p>
       </div>
 
       {/* Stats Grid */}

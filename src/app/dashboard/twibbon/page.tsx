@@ -3,37 +3,38 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Card, CardContent, Button, Badge } from '@/components/ui';
-import { getAllCampaigns, deleteCampaign, toggleCampaignStatus, type TwibbonCampaign } from '@/services/twibbon-service';
+import { onAllCampaignsChange, deleteCampaign, toggleCampaignStatus, type TwibbonCampaign } from '@/services/twibbon-service';
 
 export default function TwibbonManagementPage() {
   const [campaigns, setCampaigns] = useState<TwibbonCampaign[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  const fetchCampaigns = async () => {
-    try {
-      setIsLoading(true);
-      const data = await getAllCampaigns();
-      setCampaigns(data);
-    } catch (err) {
-      console.error('Error fetching campaigns:', err);
-      setError('Gagal memuat data kampanye');
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const [isTogglingId, setIsTogglingId] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchCampaigns();
+    setIsLoading(true);
+    setError(null);
+    
+    // Set up real-time listener for all campaigns
+    const unsubscribe = onAllCampaignsChange((data) => {
+      setCampaigns(data);
+      setIsLoading(false);
+    });
+
+    // Cleanup listener on unmount
+    return () => unsubscribe();
   }, []);
 
   const handleToggleStatus = async (campaignId: string, currentStatus: boolean) => {
     try {
+      setIsTogglingId(campaignId);
       await toggleCampaignStatus(campaignId, !currentStatus);
-      await fetchCampaigns();
+      // Real-time listener will automatically update the UI
     } catch (err) {
       console.error('Error toggling status:', err);
       alert('Gagal mengubah status kampanye');
+    } finally {
+      setIsTogglingId(null);
     }
   };
 
@@ -42,7 +43,7 @@ export default function TwibbonManagementPage() {
     
     try {
       await deleteCampaign(campaignId);
-      await fetchCampaigns();
+      // Real-time listener will automatically update the UI
     } catch (err) {
       console.error('Error deleting campaign:', err);
       alert('Gagal menghapus kampanye');
@@ -132,9 +133,10 @@ export default function TwibbonManagementPage() {
                     size="sm" 
                     variant="outline"
                     className="flex-1"
+                    disabled={isTogglingId === campaign.id}
                     onClick={() => handleToggleStatus(campaign.id, campaign.isActive)}
                   >
-                    {campaign.isActive ? 'Nonaktifkan' : 'Aktifkan'}
+                    {isTogglingId === campaign.id ? '...' : campaign.isActive ? 'Nonaktifkan' : 'Aktifkan'}
                   </Button>
                 </div>
                 <Button 

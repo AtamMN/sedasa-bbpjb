@@ -6,7 +6,9 @@ import Link from 'next/link';
 import Cropper from 'cropperjs';
 import 'cropperjs/dist/cropper.css';
 import './twibbon.css';
-import { getCampaignBySlug, type TwibbonCampaign } from '@/services/twibbon-service';
+import { onCampaignBySlugChange, type TwibbonCampaign } from '@/services/twibbon-service';
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { sedasaAuth } from '@/lib/firebase';
 
 interface TwibbonPageProps {
   params: Promise<{ slug: string }>;
@@ -23,37 +25,48 @@ export default function TwibbonPage({ params }: TwibbonPageProps) {
   const [hasImage, setHasImage] = useState(false);
   const [frameLoaded, setFrameLoaded] = useState<HTMLImageElement | null>(null);
   const [pendingImageSrc, setPendingImageSrc] = useState<string | null>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const [isAuthLoading, setIsAuthLoading] = useState(true);
   
   const imageRef = useRef<HTMLImageElement>(null);
   const cropperRef = useRef<Cropper | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Fetch campaign data from Firebase
+  // Check auth state
   useEffect(() => {
-    async function fetchCampaign() {
-      try {
-        setIsLoading(true);
-        const data = await getCampaignBySlug(slug);
-        if (data) {
-          setCampaign(data);
-          // Pre-load frame image
-          if (data.frameData) {
-            const img = new Image();
-            img.onload = () => setFrameLoaded(img);
-            img.src = data.frameData;
-          }
-        } else {
-          setError('Kampanye tidak ditemukan');
+    const unsubscribe = onAuthStateChanged(sedasaAuth, (currentUser) => {
+      setUser(currentUser);
+      setIsAuthLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  // Fetch campaign data from Firebase using real-time listener
+  useEffect(() => {
+    setIsLoading(true);
+    
+    // Set up real-time listener for campaign by slug
+    const unsubscribe = onCampaignBySlugChange(slug, (data) => {
+      if (data) {
+        setCampaign(data);
+        setError(null);
+        // Pre-load frame image
+        if (data.frameData) {
+          const img = new Image();
+          img.onload = () => setFrameLoaded(img);
+          img.onerror = () => console.error('Failed to load frame image');
+          img.src = data.frameData;
         }
-      } catch (err) {
-        console.error('Error fetching campaign:', err);
-        setError('Gagal memuat kampanye');
-      } finally {
-        setIsLoading(false);
+      } else {
+        setCampaign(null);
+        setError('Kampanye tidak ditemukan');
       }
-    }
-    fetchCampaign();
+      setIsLoading(false);
+    });
+
+    return () => unsubscribe();
   }, [slug]);
 
   // Cleanup cropper on unmount
@@ -271,12 +284,69 @@ export default function TwibbonPage({ params }: TwibbonPageProps) {
   };
 
   // Loading state
-  if (isLoading) {
+  if (isLoading || isAuthLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#F3F4F6]">
         <div className="text-center">
           <div className="spinner"></div>
           <p className="text-gray-500 mt-4">Memuat kampanye...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error || !campaign) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#F3F4F6]">
+        <div className="text-center">
+          <svg className="w-16 h-16 text-red-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <p className="text-gray-500 text-lg mb-4">{error || 'Kampanye tidak ditemukan'}</p>
+          <Link href="/twibbon" className="text-[#00509D] hover:underline font-medium">
+            ← Kembali ke daftar twibbon
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  // Inactive campaign fallback page for non-logged-in users
+  if (!campaign.isActive && !user) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-[#00509D] to-[#003d7a] text-white px-4">
+        <div className="text-center max-w-md">
+          <svg className="w-24 h-24 mx-auto mb-6 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          
+          <h1 className="text-3xl font-bold mb-3">Event Telah Berakhir</h1>
+          
+          <p className="text-lg text-white/80 mb-8">
+            Kampanye twibbon ini tidak lagi tersedia. Silakan hubungi panitia untuk informasi lebih lanjut.
+          </p>
+
+          <div className="bg-white/10 backdrop-blur-sm rounded-lg p-6 mb-8 border border-white/20">
+            <p className="text-white/90 text-sm">
+              📧 Hubungi panitia untuk akses lebih lanjut atau informasi mengenai event mendatang.
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            <Link
+              href="/twibbon"
+              className="block w-full px-6 py-3 bg-[#FDC500] text-[#00509D] font-semibold rounded-lg hover:bg-[#e6b200] transition-colors"
+            >
+              Lihat Kampanye Lain
+            </Link>
+            <Link
+              href="/"
+              className="block w-full px-6 py-3 text-white border-2 border-white rounded-lg hover:bg-white/10 transition-colors"
+            >
+              Kembali ke Beranda
+            </Link>
+          </div>
         </div>
       </div>
     );

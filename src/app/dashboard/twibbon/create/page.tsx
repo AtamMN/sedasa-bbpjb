@@ -4,6 +4,9 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle, Button, Input, Textarea } from '@/components/ui';
 import { generateSlug, createCampaign, validateImageSize, getMaxImageSizeMB } from '@/services/twibbon-service';
+import Compressor from 'compressorjs';
+
+const MAX_SIZE_2MB = 2 * 1024 * 1024; // 2MB in bytes
 
 export default function CreateTwibbonPage() {
   const router = useRouter();
@@ -13,27 +16,104 @@ export default function CreateTwibbonPage() {
   const [framePreview, setFramePreview] = useState<string | null>(null);
   const [slug, setSlug] = useState('');
   const [imageSizeKB, setImageSizeKB] = useState<number | null>(null);
+  const [showCompressionModal, setShowCompressionModal] = useState(false);
+  const [isCompressing, setIsCompressing] = useState(false);
+  const [pendingFile, setPendingFile] = useState<File | null>(null);
+
+  const compressImage = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      new Compressor(file, {
+        quality: 0.6,
+        maxWidth: 1080,
+        maxHeight: 1080,
+        mimeType: 'image/png',
+        convertSize: Infinity,
+        success(result) {
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const base64 = reader.result as string;
+            resolve(base64);
+          };
+          reader.onerror = () => {
+            reject(new Error('Gagal membaca file yang sudah dikompresi'));
+          };
+          reader.readAsDataURL(result);
+        },
+        error(err) {
+          reject(err);
+        },
+      });
+    });
+  };
 
   const handleFrameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      setPendingFile(file);
+
+      // First, check if file size exceeds 2MB before reading
+      if (file.size > MAX_SIZE_2MB) {
+        setError(null);
+        setImageSizeKB(Math.round(file.size / 1024));
+        setShowCompressionModal(true);
+        return;
+      }
+
       const reader = new FileReader();
       reader.onloadend = () => {
         const base64 = reader.result as string;
         const { valid, sizeKB } = validateImageSize(base64);
         setImageSizeKB(sizeKB);
-        
+
         if (!valid) {
           setError(`Ukuran gambar terlalu besar (${sizeKB}KB). Maksimal ${getMaxImageSizeMB()}MB`);
+          setPendingFile(null);
           return;
         }
-        
+
+        // Image is OK, set it directly
         setError(null);
         setFrameData(base64);
         setFramePreview(base64);
+        setPendingFile(null);
       };
       reader.readAsDataURL(file);
     }
+  };
+
+  const handleCompressImage = async () => {
+    if (!pendingFile) return;
+
+    try {
+      setIsCompressing(true);
+      setError(null);
+
+      const compressedBase64 = await compressImage(pendingFile);
+      const { valid, sizeKB } = validateImageSize(compressedBase64);
+      setImageSizeKB(sizeKB);
+
+      if (!valid) {
+        setError(`Gambar yang dikompres masih terlalu besar (${sizeKB}KB). Silakan gunakan gambar lain.`);
+        return;
+      }
+
+      setFrameData(compressedBase64);
+      setFramePreview(compressedBase64);
+      setShowCompressionModal(false);
+      setPendingFile(null);
+    } catch (err) {
+      console.error('Compression error:', err);
+      setError(err instanceof Error ? err.message : 'Gagal mengompres gambar');
+    } finally {
+      setIsCompressing(false);
+    }
+  };
+
+  const handleCancelCompression = () => {
+    setShowCompressionModal(false);
+    setPendingFile(null);
+    setError(null);
+    setImageSizeKB(null);
   };
 
   const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -74,6 +154,47 @@ export default function CreateTwibbonPage() {
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
+      {/* Compression Confirmation Modal */}
+      {showCompressionModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <Card className="w-full max-w-md">
+            <CardHeader>
+              <CardTitle>Kompres Gambar</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-gray-600 mb-2">
+                Ukuran gambar Anda (<strong>{imageSizeKB}KB</strong>) lebih besar dari 2MB.
+              </p>
+              <p className="text-gray-600 mb-6">
+                Apakah Anda ingin mengompres gambar untuk performa lebih baik?
+              </p>
+
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-6">
+                <p className="text-sm text-blue-800">
+                  <strong>Catatan:</strong> Kompresi akan mengurangi kualitas sedikit demi menjaga ukuran file tetap kecil.
+                </p>
+              </div>
+
+              <div className="flex gap-3">
+                <button
+                  onClick={handleCancelCompression}
+                  disabled={isCompressing}
+                  className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Batalkan
+                </button>
+                <button
+                  onClick={handleCompressImage}
+                  disabled={isCompressing}
+                  className="flex-1 px-4 py-2 bg-[#00509D] text-white rounded-lg hover:bg-[#003d7a] transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isCompressing ? 'Mengompres...' : 'Kompres'}
+                </button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
       {/* Header */}
       <div>
         <h1 className="text-2xl font-bold text-[#1F2937]">Buat Campaign Twibbon</h1>

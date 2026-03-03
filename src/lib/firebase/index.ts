@@ -17,3 +17,12 @@ export {
   secureStorage,
   secureAuth,
 } from './config-secure';
+
+// SEDASA Firebase (User Accounts, Website Storage)
+export {
+  sedasaApp,
+  sedasaDb,
+  sedasaStorage,
+  sedasaAuth,
+  sedasaRTDB,
+} from './config-sedasa';

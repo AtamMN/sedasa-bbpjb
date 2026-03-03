@@ -1,8 +1,13 @@
+'use client';
+
 import Link from 'next/link';
 import { Header, Footer } from '@/components/layout';
 import { EventGrid } from '@/components/events';
 import { Button } from '@/components/ui';
 import type { Event } from '@/services/event-service';
+import { useState, useEffect } from 'react';
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { sedasaAuth } from '@/lib/firebase';
 
 // Mock data for development - Replace with actual Firebase data
 const mockEvents: Event[] = [
@@ -48,6 +53,17 @@ export default function HomePage() {
   // In production, fetch from Firebase:
   // const events = await getActiveEvents();
   const events = mockEvents;
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(sedasaAuth, (currentUser) => {
+      setUser(currentUser);
+      setIsLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F3F4F6]">
@@ -74,19 +90,21 @@ export default function HomePage() {
               </p>
               
               <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <Link href="/events">
+                <Link href={user ? "/dashboard" : "/events"}>
                   <Button size="lg" variant="secondary">
-                    Lihat Event
+                    {user ? "Halaman Admin" : "Lihat Event"}
                     <svg className="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                     </svg>
                   </Button>
                 </Link>
-                <Link href="/twibbon">
-                  <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-[#00509D]">
-                    Buat Twibbon
-                  </Button>
-                </Link>
+                {!user && (
+                  <Link href="/twibbon">
+                    <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-[#00509D]">
+                      Buat Twibbon
+                    </Button>
+                  </Link>
+                )}
               </div>
             </div>
           </div>
@@ -134,16 +152,16 @@ export default function HomePage() {
                 </div>
               </Link>
 
-              {/* Contact Card */}
-              <Link href="/contact" className="group">
+              {/* Kelola Laporan */}
+              <Link href="https://sikilat-bbpjb.vercel.app" className="group">
                 <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200 hover:shadow-md hover:border-[#00509D] transition-all duration-200">
                   <div className="w-12 h-12 bg-[#00509D]/10 rounded-lg flex items-center justify-center mb-4 group-hover:bg-[#00509D] transition-colors">
                     <svg className="w-6 h-6 text-[#00509D] group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                     </svg>
                   </div>
-                  <h3 className="font-bold text-lg text-[#1F2937] mb-2">Hubungi Kami</h3>
-                  <p className="text-gray-500 text-sm">Sampaikan pertanyaan atau masukan Anda.</p>
+                  <h3 className="font-bold text-lg text-[#1F2937] mb-2">Kelola Laporan</h3>
+                  <p className="text-gray-500 text-sm">Lihat, Buat atau Kelola Laporan disini!</p>
                 </div>
               </Link>
             </div>
