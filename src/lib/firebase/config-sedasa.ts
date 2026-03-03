@@ -12,13 +12,13 @@ import { getDatabase, Database } from 'firebase/database';
 
 // SEDASA Firebase Configuration
 const firebaseSedasaConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_SEDASA_API_KEY || 'AIzaSyC3ZET5XhAhk4uj8eSz5GIFhumO3tKu0U4',
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_SEDASA_AUTH_DOMAIN || 'sedasa-bbpjb.firebaseapp.com',
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_SEDASA_PROJECT_ID || 'sedasa-bbpjb',
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_SEDASA_STORAGE_BUCKET || 'sedasa-bbpjb.firebasestorage.app',
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_SEDASA_MESSAGING_SENDER_ID || '242713745603',
-  appId: process.env.NEXT_PUBLIC_FIREBASE_SEDASA_APP_ID || '1:242713745603:web:dd33be43c350d671046a76',
-  databaseURL: process.env.NEXT_PUBLIC_FIREBASE_SEDASA_DATABASE_URL || 'https://sedasa-bbpjb-default-rtdb.asia-southeast1.firebasedatabase.app',
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_SEDASA_API_KEY,
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_SEDASA_AUTH_DOMAIN,
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_SEDASA_PROJECT_ID,
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_SEDASA_STORAGE_BUCKET,
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_SEDASA_MESSAGING_SENDER_ID,
+  appId: process.env.NEXT_PUBLIC_FIREBASE_SEDASA_APP_ID,
+  databaseURL: process.env.NEXT_PUBLIC_FIREBASE_SEDASA_DATABASE_URL,
 };
 
 // Initialize SEDASA Firebase App with unique name
