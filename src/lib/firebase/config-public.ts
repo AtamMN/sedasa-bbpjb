@@ -1,7 +1,10 @@
 /**
- * Firebase Public Configuration
+ * Twibbon Firebase Configuration (Public)
  * Used for: Events, Twibbon, Public Archives
- * This connects to the public-facing Firebase project
+ * This connects to the public-facing Firebase project (twibbon-bbpjb)
+ * 
+ * SECURITY NOTE: Variables use NEXT_PUBLIC_ prefix - safe for client-side
+ * These credentials have read-only restrictions in Firebase Security Rules
  */
 
 import { initializeApp, getApps, FirebaseApp } from 'firebase/app';
@@ -9,15 +12,15 @@ import { getFirestore, Firestore } from 'firebase/firestore';
 import { getStorage, FirebaseStorage } from 'firebase/storage';
 import { getDatabase, Database } from 'firebase/database';
 
-// Public Firebase Configuration (twibbon-bbpjb)
+// Twibbon Firebase Configuration (Public)
 const firebasePublicConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_PUBLIC_API_KEY || 'AIzaSyAFpGCSDtADBw5_MdDp21a1nmn0YghxjtE',
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_PUBLIC_AUTH_DOMAIN || 'twibbon-bbpjb.firebaseapp.com',
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PUBLIC_PROJECT_ID || 'twibbon-bbpjb',
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_PUBLIC_STORAGE_BUCKET || 'twibbon-bbpjb.firebasestorage.app',
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_PUBLIC_MESSAGING_SENDER_ID || '594751786451',
-  appId: process.env.NEXT_PUBLIC_FIREBASE_PUBLIC_APP_ID || '1:594751786451:web:c2fa0f4c2d58dd3a257326',
-  databaseURL: process.env.NEXT_PUBLIC_FIREBASE_PUBLIC_DATABASE_URL || 'https://twibbon-bbpjb-default-rtdb.asia-southeast1.firebasedatabase.app',
+  apiKey: process.env.NEXT_PUBLIC_TWIBBON_FIREBASE_API_KEY || 'AIzaSyAFpGCSDtADBw5_MdDp21a1nmn0YghxjtE',
+  authDomain: process.env.NEXT_PUBLIC_TWIBBON_FIREBASE_AUTH_DOMAIN || 'twibbon-bbpjb.firebaseapp.com',
+  projectId: process.env.NEXT_PUBLIC_TWIBBON_FIREBASE_PROJECT_ID || 'twibbon-bbpjb',
+  storageBucket: process.env.NEXT_PUBLIC_TWIBBON_FIREBASE_STORAGE_BUCKET || 'twibbon-bbpjb.firebasestorage.app',
+  messagingSenderId: process.env.NEXT_PUBLIC_TWIBBON_FIREBASE_MESSAGING_SENDER_ID || '594751786451',
+  appId: process.env.NEXT_PUBLIC_TWIBBON_FIREBASE_APP_ID || '1:594751786451:web:c2fa0f4c2d58dd3a257326',
+  databaseURL: process.env.NEXT_PUBLIC_TWIBBON_FIREBASE_DATABASE_URL || 'https://twibbon-bbpjb-default-rtdb.asia-southeast1.firebasedatabase.app',
 };
 
 // Initialize Public Firebase App with unique name

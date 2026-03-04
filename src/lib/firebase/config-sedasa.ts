@@ -1,7 +1,10 @@
 /**
- * Firebase SEDASA Configuration
+ * Primary Firebase Configuration (SEDASA-BBPJB)
  * Used for: SEDASA User Accounts, Website Storage, User Data
  * This connects to the SEDASA dedicated Firebase project
+ * 
+ * SECURITY NOTE: Credentials are stored in .env.local (server-side only)
+ * NOT exposed to client-side code to prevent unauthorized access
  */
 
 import { initializeApp, getApps, FirebaseApp } from 'firebase/app';
@@ -10,15 +13,20 @@ import { getStorage, FirebaseStorage } from 'firebase/storage';
 import { getAuth, Auth } from 'firebase/auth';
 import { getDatabase, Database } from 'firebase/database';
 
-// SEDASA Firebase Configuration
+// SEDASA Firebase Configuration (Primary Firebase - Server-side Only)
+// Uses environment variables without NEXT_PUBLIC_ prefix to keep credentials secure
+if (!process.env.PRIMARY_FIREBASE_API_KEY) {
+  throw new Error('Missing PRIMARY_FIREBASE_API_KEY in environment variables');
+}
+
 const firebaseSedasaConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_SEDASA_API_KEY || 'AIzaSyC3ZET5XhAhk4uj8eSz5GIFhumO3tKu0U4',
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_SEDASA_AUTH_DOMAIN || 'sedasa-bbpjb.firebaseapp.com',
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_SEDASA_PROJECT_ID || 'sedasa-bbpjb',
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_SEDASA_STORAGE_BUCKET || 'sedasa-bbpjb.firebasestorage.app',
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_SEDASA_MESSAGING_SENDER_ID || '242713745603',
-  appId: process.env.NEXT_PUBLIC_FIREBASE_SEDASA_APP_ID || '1:242713745603:web:dd33be43c350d671046a76',
-  databaseURL: process.env.NEXT_PUBLIC_FIREBASE_SEDASA_DATABASE_URL || 'https://sedasa-bbpjb-default-rtdb.asia-southeast1.firebasedatabase.app',
+  apiKey: process.env.PRIMARY_FIREBASE_API_KEY,
+  authDomain: process.env.PRIMARY_FIREBASE_AUTH_DOMAIN!,
+  projectId: process.env.PRIMARY_FIREBASE_PROJECT_ID!,
+  storageBucket: process.env.PRIMARY_FIREBASE_STORAGE_BUCKET!,
+  messagingSenderId: process.env.PRIMARY_FIREBASE_MESSAGING_SENDER_ID!,
+  appId: process.env.PRIMARY_FIREBASE_APP_ID!,
+  databaseURL: process.env.PRIMARY_FIREBASE_DATABASE_URL!,
 };
 
 // Initialize SEDASA Firebase App with unique name
