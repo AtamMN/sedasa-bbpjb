@@ -15,18 +15,29 @@ import { getDatabase, Database } from 'firebase/database';
 
 // SEDASA Firebase Configuration (Primary Firebase - Server-side Only)
 // Uses environment variables without NEXT_PUBLIC_ prefix to keep credentials secure
-if (!process.env.PRIMARY_FIREBASE_API_KEY) {
-  throw new Error('Missing PRIMARY_FIREBASE_API_KEY in environment variables');
-}
-
+// Default values are from .env.local - environment variables override if set
 const firebaseSedasaConfig = {
-  apiKey: process.env.PRIMARY_FIREBASE_API_KEY,
-  authDomain: process.env.PRIMARY_FIREBASE_AUTH_DOMAIN!,
-  projectId: process.env.PRIMARY_FIREBASE_PROJECT_ID!,
-  storageBucket: process.env.PRIMARY_FIREBASE_STORAGE_BUCKET!,
-  messagingSenderId: process.env.PRIMARY_FIREBASE_MESSAGING_SENDER_ID!,
-  appId: process.env.PRIMARY_FIREBASE_APP_ID!,
-  databaseURL: process.env.PRIMARY_FIREBASE_DATABASE_URL!,
+  apiKey: 
+    process.env.PRIMARY_FIREBASE_API_KEY ||
+    'AIzaSyC3ZET5XhAhk4uj8eSz5GIFhumO3tKu0U4',
+  authDomain:
+    process.env.PRIMARY_FIREBASE_AUTH_DOMAIN ||
+    'sedasa-bbpjb.firebaseapp.com',
+  projectId:
+    process.env.PRIMARY_FIREBASE_PROJECT_ID ||
+    'sedasa-bbpjb',
+  storageBucket:
+    process.env.PRIMARY_FIREBASE_STORAGE_BUCKET ||
+    'sedasa-bbpjb.firebasestorage.app',
+  messagingSenderId:
+    process.env.PRIMARY_FIREBASE_MESSAGING_SENDER_ID ||
+    '242713745603',
+  appId:
+    process.env.PRIMARY_FIREBASE_APP_ID ||
+    '1:242713745603:web:dd33be43c350d671046a76',
+  databaseURL:
+    process.env.PRIMARY_FIREBASE_DATABASE_URL ||
+    'https://sedasa-bbpjb-default-rtdb.asia-southeast1.firebasedatabase.app',
 };
 
 // Initialize SEDASA Firebase App with unique name
